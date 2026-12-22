@@ -1,22 +1,38 @@
-# The Parida Website Automation
+# THE PARIDA website automation
 
-Selenium Java UI regression suite for theparida.com. Tests target the website, including its software-enquiry page, rather than Windows desktop applications.
+Selenium Java regression tests for [theparida.com](https://theparida.com/).
 
-## Stack
-Java 17 · Selenium WebDriver · TestNG · Maven · Chrome / Edge
+[December 22 case results](WEBSITE_RESULTS.md) · [Original test plan](docs/TheParida_Website_Test_Plan_and_Cases_V1.xlsx) · [November navigation run](docs/navigation-test-result.txt)
 
 ## Coverage
-59 data-driven invocations across navigation, Contact, Careers, billing enquiries, Growth Roadmap and Investment. Test plan and case design are in `docs/`.
 
-## Execution
+The TestNG suite contains 77 test invocations. Each starts a new browser session.
+
+| Area | Cases | Checks |
+| --- | ---: | --- |
+| Navigation | 21 | Six page headers, logos and menus, nine active destinations, six narrow layouts including Investment |
+| Website modules | 10 | Product cards, Real Estate sign-in, Smart System, SUVRO, privacy, keyboard focus and eight venture enquiries |
+| EMI calculator | 6 | Zero interest, reducing balance, tenure conversion, reset and invalid values |
+| Contact | 6 | Published contact details, required fields, email and investment topic |
+| Careers | 12 | Four roles, experience, phone, required fields and resume restrictions |
+| Billing | 18 | Product names and prices, quote dialog, phone validation, simulated acceptance and retry |
+| Roadmap and Investment | 4 | Progress details, cancellation, session links and investment images |
+
+Product checks stop at the public entry pages. The suite does not log into customer accounts, operate hardware, verify email delivery or make payments. Form tests block outgoing writes in the test tab. Billing acceptance and rejection use simulated browser responses.
+
+## Run locally
+
+Install JDK 17 or newer, Maven and Chrome. Selenium Manager resolves the browser driver by default.
+
 ```sh
-mvn clean test -DbaseUrl=https://theparida.com/
+mvn clean test -Dheadless=true
+mvn test -Dtest=NavigationTest -Dheadless=true
 ```
-Use a matching preview URL for the supplied unreleased website version. Configuration is in `src/test/resources/config.properties`.
 
-Reports: `target/surefire-reports/`. Failure screenshots: `target/screenshots/`. Generated output is excluded from version control.
+Use `-Dbrowser=edge` for Edge, `-DtimeoutSeconds=15` to adjust waits or `-DbaseUrl=https://theparida.com/` to specify the site root. A preview must support the same public content feeds and redirects. Two simulated billing tests skip on localhost and 127.0.0.1.
 
-## Test behavior and verification
-Browser writes are blocked or simulated; tests do not establish Netlify or inbox delivery. Two simulated-response cases intentionally skip on localhost/127.0.0.1. Java compilation passed during preparation. Browser assertions remain unverified because the preparation environment blocked a Chrome startup socket.
+TestNG uses [testng.xml](testng.xml). View local results under `target/surefire-reports/` and failure screenshots under `target/screenshots/`. The GitHub Actions workflow runs manually and saves those directories as an artifact.
 
-The GitHub Actions workflow is manually triggered. No pass-rate or build-status claims are implied.
+## Maintaining these tests
+
+The site replaces some static cards and form options after the browser load event. ContentTestBase waits for the relevant public content request before interacting. Navigation checks both the original HTML link and the clean URL after redirection. Where product names, job titles or prices change, confirm the published content before revising expectations.
