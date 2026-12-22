@@ -38,9 +38,41 @@ public abstract class BaseTest {
         Reporter.log("Target: " + Config.baseUrl() + "; browser: " + browser, true);
     }
 
+    // Only the initial, read-only GET is eligible for recovery. Never replay
+    // a click, a form submission, a failed assertion or a missing control.
+    private void loadInitialPage(String path) {
+        for (int attempt = 1; attempt <= 2; attempt++) {
+            driver.get(Config.baseUrl() + path);
+            wait.until(d -> "complete".equals(js("return document.readyState")));
+            long status = ((Number) js("""
+                return performance.getEntriesByType('navigation')[0]?.responseStatus || 0;
+                """)).longValue();
+            boolean empty = Boolean.TRUE.equals(js("""
+                return !document.title.trim() && (!document.body ||
+                    (!document.body.childElementCount && !document.body.textContent.trim()));
+                """));
+            String state = "Initial GET " + path + " attempt=" + attempt
+                    + " status=" + status + " empty=" + empty;
+            Reporter.log(state, true);
+            if (!empty && status < 400) return;
+            boolean transientStatus = status == 0 || status == 200 || status == 502
+                    || status == 503 || status == 504;
+            if (!empty || !transientStatus || attempt == 2) {
+                throw new AssertionError("Page load failed before UI checks. " + state);
+            }
+            // A late render may fill an initially empty document without another request.
+            try {
+                new WebDriverWait(driver, Duration.ofSeconds(2)).until(d ->
+                    Boolean.TRUE.equals(js("return !!document.body?.childElementCount")));
+                if (status < 400) return;
+            } catch (TimeoutException stillEmpty) {
+                Reporter.log("Empty document persisted. Retrying initial GET once.", true);
+            }
+        }
+    }
+
     protected void open(String path) {
-        driver.get(Config.baseUrl() + path);
-        wait.until(d -> "complete".equals(js("return document.readyState")));
+        loadInitialPage(path);
         // Preserve actual validation handlers, but block outgoing form writes in this tab.
         js("""
             window.__blockedWrites = 0;
