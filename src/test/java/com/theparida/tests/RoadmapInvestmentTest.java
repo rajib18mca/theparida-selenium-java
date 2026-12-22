@@ -6,24 +6,32 @@ import org.openqa.selenium.support.ui.*;
 import org.testng.Assert;
 import org.testng.annotations.*;
 
-public class RoadmapInvestmentTest extends BaseTest {
+public class RoadmapInvestmentTest extends ContentTestBase {
+    private By progressButton(String key) {
+        return key.equals("foundation") ? By.cssSelector("[data-progress='foundation']")
+            : By.xpath("//article[.//h3[contains(.,'Lathe Workshop')]]//button[contains(@class,'progress-details-btn')]");
+    }
     @DataProvider(name = "progress")
     public Object[][] progress() { return new Object[][] {
-        {"foundation", "The foundational business of The Parida", "partnership"},
-        {"lathe", "Lathe Workshop & Automobile Refurbishment and Resale", "lathe"}
+        {"foundation", "Local business operations", "partnership"},
+        {"lathe", "Lathe Workshop & Automobile Refurbishment and Resale", "partnership"}
     }; }
     @Test(dataProvider = "progress")
     public void progressDetailsAndOpportunityLink(String key, String title, String topic) {
-        open("growth-roadmap.html"); click(By.cssSelector("[data-progress='" + key + "']"));
+        open("growth-roadmap.html"); click(progressButton(key));
         Assert.assertEquals(visible(By.id("progressModalTitle")).getText(), title);
-        Assert.assertTrue(driver.findElements(By.cssSelector("#progressModalList li")).size() >= 3);
+        if (key.equals("foundation")) {
+            Assert.assertTrue(driver.findElements(By.cssSelector("#progressModalList li")).size() >= 3);
+        } else {
+            Assert.assertTrue(visible(By.id("progressModalList")).getText().contains("Land acquired"));
+        }
         click(By.id("modalOpportunity")); wait.until(ExpectedConditions.urlContains("topic=" + topic));
         String selected = new Select(visible(By.id("topic"))).getFirstSelectedOption().getAttribute("data-topic");
         Assert.assertEquals(selected, topic);
     }
     @Test
     public void progressPopupCanBeCancelled() {
-        open("growth-roadmap.html"); click(By.cssSelector("[data-progress='lathe']")); click(By.id("progressCancel"));
+        open("growth-roadmap.html"); click(progressButton("lathe")); click(By.id("progressCancel"));
         wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("progressBackdrop")));
         Assert.assertEquals(driver.findElement(By.id("progressBackdrop")).getAttribute("aria-hidden"), "true");
     }

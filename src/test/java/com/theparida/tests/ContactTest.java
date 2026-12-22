@@ -6,12 +6,12 @@ import org.openqa.selenium.support.ui.Select;
 import org.testng.Assert;
 import org.testng.annotations.*;
 
-public class ContactTest extends BaseTest {
+public class ContactTest extends ContentTestBase {
     @Test
     public void contactInformationAndRequiredFields() {
         open("index.html#contact");
         Assert.assertTrue(visible(By.cssSelector(".contactinfo")).getText().contains("Odisha"));
-        Assert.assertEquals(driver.findElement(By.cssSelector(".contactinfo a")).getAttribute("href"), "mailto:info@theparida.com");
+        Assert.assertEquals(driver.findElement(By.cssSelector(".contactinfo a[href^='mailto:']")).getAttribute("href"), "mailto:info@theparida.com");
         for (String id : new String[] {"name", "email", "message"}) Assert.assertFalse(valid(id), id + " must reject empty input");
         Assert.assertFalse(Boolean.TRUE.equals(js("return document.getElementById('contactForm').checkValidity()")));
     }

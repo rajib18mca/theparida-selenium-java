@@ -7,7 +7,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.testng.Assert;
 import org.testng.annotations.*;
 
-public class BillingEnquiryTest extends BaseTest {
+public class BillingEnquiryTest extends ContentTestBase {
     private void requireHostedTarget() {
         String host = java.net.URI.create(driver.getCurrentUrl()).getHost();
         if (java.util.Set.of("localhost", "127.0.0.1").contains(host)) {
@@ -65,7 +65,7 @@ public class BillingEnquiryTest extends BaseTest {
         page.chooseProduct(0); page.enterPhone("9876543210");
         requireHostedTarget();
         // A controlled browser response, NOT a Netlify or inbox delivery test.
-        js("window.fetch = () => Promise.resolve(new Response('', {status:200}))");
+        js("window.fetch = () => Promise.resolve(Response.json({ok:true}, {status:200}))");
         click(By.cssSelector("#form button[type='submit']"));
         wait.until(ExpectedConditions.textToBePresentInElementLocated(By.id("status"), "Thank you!"));
         Assert.assertFalse(driver.findElement(By.id("phone")).isDisplayed());

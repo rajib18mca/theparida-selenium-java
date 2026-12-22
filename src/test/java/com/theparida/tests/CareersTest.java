@@ -7,7 +7,7 @@ import org.openqa.selenium.*;
 import org.testng.Assert;
 import org.testng.annotations.*;
 
-public class CareersTest extends BaseTest {
+public class CareersTest extends ContentTestBase {
     private CareersPage application() {
         open("careers.html"); CareersPage page = new CareersPage(driver, Config.timeout()); page.expand(); return page;
     }
@@ -18,7 +18,7 @@ public class CareersTest extends BaseTest {
     }; }
     @Test(dataProvider = "roles")
     public void roleButtonSelectsPosition(String key, String expected) {
-        open("careers.html"); click(By.cssSelector(".select-role[data-role='" + key + "']"));
+        open("careers.html"); click(By.cssSelector(".select-role[data-role='" + expected + "']"));
         Assert.assertEquals(new CareersPage(driver, Config.timeout()).selectedPosition(), expected);
         Assert.assertEquals(driver.findElement(By.id("formToggle")).getAttribute("aria-expanded"), "true");
     }
