@@ -60,13 +60,19 @@ public class NavigationTest extends BaseTest {
     public void narrowScreenMenuOpensAndCloses(String path, String title, String heading) {
         driver.manage().window().setSize(new Dimension(390, 844));
         open(path);
-        WebElement toggle = visible(By.id("menuBtn"));
-        Assert.assertEquals(toggle.getAttribute("aria-expanded"), "false");
-        click(By.id("menuBtn"));
-        Assert.assertEquals(toggle.getAttribute("aria-expanded"), "true");
-        Assert.assertTrue(visible(By.cssSelector("#navlinks a")).isDisplayed());
-        click(By.id("menuBtn"));
-        Assert.assertEquals(toggle.getAttribute("aria-expanded"), "false");
+        wait.until(ExpectedConditions.titleContains(title));
+        Assert.assertEquals(((Number) js("return innerWidth")).intValue(), 390);
+        By button = By.id("menuBtn");
+        By link = By.cssSelector("#navlinks a[href='index.html#home']");
+        WebElement toggle = wait.until(ExpectedConditions.elementToBeClickable(button));
+        Assert.assertEquals(toggle.getDomAttribute("aria-expanded"), "false");
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(link));
+        click(button);
+        wait.until(ExpectedConditions.attributeToBe(button, "aria-expanded", "true"));
+        wait.until(ExpectedConditions.elementToBeClickable(link));
+        click(button);
+        wait.until(ExpectedConditions.attributeToBe(button, "aria-expanded", "false"));
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(link));
         Assert.assertTrue(Boolean.TRUE.equals(js("return document.documentElement.scrollWidth <= innerWidth+1")), "Horizontal overflow at 390px");
     }
 }
